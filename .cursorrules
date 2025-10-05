@@ -1,0 +1,983 @@
+From the project layout, I can see this appears to be a Persian/Farsi e-commerce website (modiseh.com) with the following key observations:
+
+1.Website Structure:
+It's currently using a theme-based structure (likely Magento based on the folder structure)
+Has both desktop and mobile versions
+Contains media assets for products, logos, and UI elements
+
+2.Main UI Components I can identify:
+a) Header Components:
+  Top header with promotional banners (based on topHeader/20251004-desktop-1.gif and mobile version)
+  Logo section (media/logo/websites/1/logo.png)
+  Navigation menu (including women's section - "زنانه")
+b) Social Media Integration:
+  Instagram (home/Instagran.svg)
+  Aparat (home/Icon-Aparat.svg)
+  LinkedIn (home/Icon-Linkedin.svg)
+c) Contact Elements:
+  Email icon (icon/Icon-Email.svg)
+  Phone icon (icon/Icon-Phone.svg)
+  Map icon (icon/Icon-Map.svg)
+d) E-commerce Features:
+ Reward points system (indicated by rewardpoints/coin_2.png)
+ Product galleries (based on image directories in cdn.modiseh.com/unsafe/medium/)
+ Let me search for more specific UI details in the CSS files to better understand the styling and layout.
+
+
+here's a breakdown of the UI components and suggestions for rebuilding it with Next.js:
+ 1.Core Layout Components:
+ // components/layout/Header.js
+const Header = () => {
+  return (
+    <header>
+      <TopHeader />
+      <MainHeader />
+      <Navigation />
+    </header>
+  );
+}
+
+// components/layout/Footer.js
+const Footer = () => {
+  return (
+    <footer>
+      <NewsletterSignup />
+      <FooterLinks />
+      <PaymentMethods />
+      <SocialMedia />
+    </footer>
+  );
+}
+
+2.Product Components:
+// components/product/ProductCard.js
+const ProductCard = ({ product }) => {
+  return (
+    <div className="product-item">
+      <ProductImage />
+      <ProductLabels /> {/* New, Sale tags */}
+      <ProductDetails />
+      <ProductActions /> {/* Add to cart, wishlist, compare */}
+    </div>
+  );
+}
+
+// components/product/ProductDetail.js
+const ProductDetail = ({ product }) => {
+  return (
+    <div className="product-detail">
+      <ProductGallery />
+      <ProductInfo>
+        <ProductTitle />
+        <PriceBox />
+        <ProductOptions />
+        <AddToCart />
+        <ProductMeta />
+      </ProductInfo>
+    </div>
+  );
+}
+3.Common UI Components:
+// components/common/Button.js
+const Button = ({ children, variant, ...props }) => {
+  return (
+    <button className={`btn btn-${variant}`} {...props}>
+      {children}
+    </button>
+  );
+}
+
+// components/common/Rating.js
+const Rating = ({ value }) => {
+  return (
+    <div className="rating-box">
+      <div className="rating" style={{width: `${value * 20}%`}} />
+    </div>
+  );
+}
+
+4.Key Features to Implement:
+  Responsive design with mobile-first approach
+  RTL support for Persian language
+  Product quick view
+  Advanced search with autocomplete
+  Shopping cart mini sidebar
+  Wishlist functionality
+  Product comparison
+  Newsletter subscription
+  Social media integration
+
+  5.Suggested Project Structure:
+  src/
+  ├── components/
+  │   ├── layout/
+  │   ├── product/
+  │   ├── common/
+  │   └── features/
+  ├── pages/
+  │   ├── index.js
+  │   ├── products/
+  │   ├── category/
+  │   └── checkout/
+  ├── styles/
+  │   ├── globals.css
+  │   └── components/
+  ├── utils/
+  ├── hooks/
+  └── context/
+
+  6.Styling Approach (Exact Modiseh.com Styles):
+
+// styles/theme/variables.scss
+:root {
+  // رنگ‌های اصلی سایت
+  --primary-color: #5c6ac3;
+  --secondary-color: #414b56;
+  --border-color: #e9eaec;
+  --success-color: #70c25f;
+  --error-color: #eb6565;
+  --text-color: #1a1a1a;
+  --light-bg: #fff1e8;
+  --light-blue: #dee3ff;
+
+  // سایزهای فونت
+  --font-size-base: 14px;
+  --font-size-lg: 16px;
+  --font-size-xl: 18px;
+  --font-size-xxl: 24px;
+
+  // فاصله‌ها
+  --spacing-xs: 5px;
+  --spacing-sm: 10px;
+  --spacing-md: 15px;
+  --spacing-lg: 20px;
+  --spacing-xl: 30px;
+}
+
+// styles/components/ProductCard.module.scss
+.product-list-style-05 {
+  .product-item {
+    padding: 10px;
+    margin-bottom: 0;
+    text-align: center;
+    overflow: hidden;
+  border-radius: 5px;
+    background: #fff;
+    border: 1px solid var(--border-color);
+    
+    .product-image-photo {
+  transition: all 500ms ease;
+      backface-visibility: hidden;
+      
+      &.hovered-img {
+        opacity: 0;
+        transform: translateX(100%);
+      }
+    }
+    
+    &:hover {
+      .product-image-photo {
+        &.main-img {
+          transform: translateX(-100%);
+        }
+        &.hovered-img {
+          opacity: 1;
+          transform: translateX(0);
+        }
+      }
+      
+      .qs-button {
+        opacity: 1;
+      }
+      
+      .product-item-details {
+        transform: translateY(-30px);
+        z-index: 1;
+      }
+    }
+  }
+
+  .qs-button {
+    position: absolute;
+    z-index: 3;
+    line-height: 34px;
+    opacity: 0;
+    top: calc((100% - 38px)/2);
+    left: calc((100% - 38px)/2);
+    width: 38px;
+    height: 38px;
+    border-radius: 100%;
+    background: var(--primary-color);
+    color: white;
+  }
+
+  .product-item-actions {
+    background: var(--primary-color);
+    border: 2px solid var(--primary-color);
+    margin: 0;
+    overflow: hidden;
+    border-radius: 25px;
+    
+    .actions-primary {
+      width: auto;
+      display: inline-block;
+    }
+    
+    .actions-secondary {
+      background: white;
+      border-radius: 25px;
+      float: right;
+      padding: 0;
+  overflow: hidden;
+    }
+  }
+}
+
+// styles/components/Header.module.scss
+.header {
+  .top-header {
+    background: var(--primary-color);
+    color: white;
+    padding: var(--spacing-sm) 0;
+  }
+  
+  .main-header {
+    padding: var(--spacing-lg) 0;
+    
+    .logo {
+      max-height: 60px;
+    }
+    
+    .search-form {
+      border-radius: 25px;
+      overflow: hidden;
+      border: 1px solid var(--border-color);
+    }
+  }
+  
+  .navigation {
+    border-bottom: 1px solid var(--border-color);
+    
+    .menu-item {
+      padding: var(--spacing-md) var(--spacing-lg);
+      position: relative;
+      
+      &:hover {
+        .submenu {
+          opacity: 1;
+          visibility: visible;
+        }
+      }
+    }
+  }
+}
+
+7.API Integration:
+// utils/api.js
+const API_URL = process.env.NEXT_PUBLIC_API_URL;
+
+export const fetchProducts = async () => {
+  const response = await fetch(`${API_URL}/products`);
+  return response.json();
+}
+
+export const fetchProduct = async (id) => {
+  const response = await fetch(`${API_URL}/products/${id}`);
+  return response.json();
+}
+
+8.State Management:
+// context/CartContext.js
+import { createContext, useReducer } from 'react';
+
+export const CartContext = createContext();
+
+const cartReducer = (state, action) => {
+  switch (action.type) {
+    case 'ADD_TO_CART':
+      // Add item logic
+    case 'REMOVE_FROM_CART':
+      // Remove item logic
+    default:
+      return state;
+  }
+}
+
+export const CartProvider = ({ children }) => {
+  const [state, dispatch] = useReducer(cartReducer, { items: [] });
+  
+  return (
+    <CartContext.Provider value={{ state, dispatch }}>
+      {children}
+    </CartContext.Provider>
+  );
+}
+
+9.Animations and Transitions:
+// Using Framer Motion or CSS transitions
+import { motion } from 'framer-motion';
+
+const ProductCard = () => {
+  return (
+    <motion.div
+      whileHover={{ scale: 1.05 }}
+      transition={{ duration: 0.3 }}
+      className="product-card"
+    >
+      {/* Product content */}
+    </motion.div>
+  );
+}
+
+10. Exact Modiseh.com Styling Implementation:
+
+// styles/components/Button.module.scss
+.button {
+  &-primary {
+    color: #fff;
+    border-color: var(--primary-color);
+    background: var(--primary-color);
+    border-radius: 25px;
+    padding: 7px 25px;
+    font-weight: 600;
+    transition: all 500ms ease;
+    
+    &:hover {
+      color: var(--primary-color);
+      background: #fff;
+    }
+  }
+  
+  &-icon {
+    width: 40px;
+    height: 40px;
+    line-height: 38px;
+    border-radius: 100%;
+    padding: 0;
+    text-align: center;
+  }
+}
+
+// styles/components/ProductDetail.module.scss
+.product-view-style-04 {
+  .product-info-main {
+    .page-title-wrapper .page-title {
+      font-size: 20px;
+      margin-bottom: 15px;
+      text-transform: capitalize;
+    }
+    
+    .price-box {
+      padding-bottom: 15px;
+      margin-bottom: 10px;
+      border-bottom: 1px dashed var(--border-color);
+      
+      .price-wrapper .price {
+        font-size: 25px;
+      }
+    }
+    
+    .product-info-stock-sku {
+      padding-bottom: 10px;
+      border-bottom: 1px dashed var(--border-color);
+      
+      .stock {
+        display: block;
+        width: 100%;
+        margin-bottom: 10px;
+        text-transform: uppercase;
+        
+        &.available:before {
+          content: "\f058";
+          font-family: FontAwesome;
+          color: var(--primary-color);
+          margin-right: 5px;
+        }
+      }
+    }
+    
+    .box-tocart {
+      margin: 15px 0 25px;
+      
+      .field.qty {
+        display: block;
+        padding-bottom: 15px;
+        border-bottom: 1px dashed var(--border-color);
+      }
+      
+      .actions {
+        display: flex;
+        flex-flow: wrap;
+        
+        button {
+          padding: 12px 20px;
+          font-size: 14px;
+          line-height: 1;
+          margin-right: 10px;
+          margin-bottom: 10px;
+        }
+      }
+    }
+  }
+}
+
+// styles/layout/Responsive.scss
+.container {
+  width: 100%;
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 0 var(--spacing-lg);
+}
+
+@media (max-width: 1400px) {
+  .container {
+    max-width: 1200px;
+  }
+  
+  .product-list-style-05 .product-item {
+    width: 25%;
+  }
+}
+
+@media (max-width: 991px) {
+  .container {
+    max-width: 720px;
+  }
+  
+  .product-list-style-05 .product-item {
+    width: 33.333%;
+  }
+  
+  .header .main-header {
+    padding: var(--spacing-md) 0;
+  }
+}
+
+@media (max-width: 767px) {
+  .container {
+    padding: 0 var(--spacing-sm);
+  }
+  
+  .product-list-style-05 .product-item {
+    width: 50%;
+  }
+  
+  .product-view-style-04 .product-info-main {
+    .page-title-wrapper .page-title {
+      font-size: 18px;
+    }
+    
+    .box-tocart .actions {
+      justify-content: center;
+    }
+  }
+}
+
+11. Modiseh.com Specific Components:
+
+// components/product/QuickView.tsx
+interface QuickViewProps {
+  product: Product;
+  onClose: () => void;
+}
+
+const QuickView: React.FC<QuickViewProps> = ({ product, onClose }) => {
+  return (
+    <div className="qs-modal product-options-modal">
+      <div className="quickshop-media">
+        <ProductGallery images={product.images} />
+      </div>
+      <div className="quickshop-main">
+        <h1 className="product-name">{product.name}</h1>
+        <div className="price-box">
+          <span className="price">{product.price}</span>
+          {product.oldPrice && (
+            <span className="old-price">{product.oldPrice}</span>
+          )}
+        </div>
+        <div className="product-options">
+          {/* Product options like color, size etc */}
+        </div>
+        <div className="box-tocart">
+          <QuantitySelector />
+          <AddToCartButton />
+        </div>
+      </div>
+    </div>
+  );
+};
+
+// components/cart/MiniCart.tsx
+const MiniCart: React.FC = () => {
+  return (
+    <div className="sidebar-minicart">
+      <div className="sidebar-cart-inner">
+        <div className="block-minicart">
+          <div className="minicart-items-wrapper">
+            {/* Cart items */}
+          </div>
+          <div className="cart-total">
+            <span className="subtotal">{/* Total amount */}</span>
+            <div className="actions">
+              <button className="button-primary">تکمیل خرید</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+// components/common/PersianNumber.tsx
+const PersianNumber: React.FC<{ number: number }> = ({ number }) => {
+  const toPersianNum = (num: number): string => {
+    const persianDigits = ['۰', '۱', '۲', '۳', '۴', '۵', '۶', '۷', '۸', '۹'];
+    return num.toString().replace(/\d/g, x => persianDigits[parseInt(x)]);
+  };
+  
+  return <span className="persian-number">{toPersianNum(number)}</span>;
+};
+
+// styles/components/MiniCart.module.scss
+.sidebar-minicart {
+  position: fixed;
+  right: 0;
+  top: 0;
+  background: #FFF;
+  height: 100%;
+  width: 300px;
+  max-width: 100%;
+  z-index: 900;
+  transform: translateX(100%);
+  transition: transform ease 300ms;
+  
+  &.opened {
+    transform: translateX(0);
+    box-shadow: -2px 0px 10px #e3e3e3;
+  }
+  
+  .cart-total {
+    position: fixed;
+    width: 100%;
+    bottom: 0;
+    min-height: 110px;
+    z-index: 1;
+    max-width: 320px;
+    padding: var(--spacing-md);
+    background: #fff;
+    border-top: 1px solid var(--border-color);
+  }
+}
+
+12. Exact UI Implementation Details:
+
+// Exact Header Measurements
+.header-exact-specs {
+  top-banner: {
+    height: "40px",
+    background: "#5c6ac3",
+    font-size: "13px",
+    padding: "8px 0"
+  },
+  main-header: {
+    height: "80px",
+    logo: {
+      width: "180px",
+      height: "auto"
+    },
+    search-box: {
+      width: "45%",
+      height: "40px",
+      border-radius: "20px",
+      input-padding: "0 45px 0 15px"
+    }
+  },
+  navigation: {
+    height: "45px",
+    menu-item-padding: "12px 25px",
+    font-size: "14px",
+    dropdown-width: "220px"
+  }
+}
+
+// Exact Product Card Measurements
+.product-card-exact-specs {
+  dimensions: {
+    width: "100%",
+    padding: "10px",
+    image-ratio: "1/1",
+    border-radius: "5px"
+  },
+  typography: {
+    title: {
+      font-size: "14px",
+      line-height: "1.5",
+      margin: "10px 0"
+    },
+    price: {
+      font-size: "16px",
+      font-weight: "600",
+      color: "#5c6ac3"
+    }
+  },
+  hover-effects: {
+    transform: "translateY(-5px)",
+    transition: "all 500ms ease",
+    shadow: "0 5px 15px rgba(0,0,0,0.1)"
+  }
+}
+
+// Exact Animation Timings
+.animation-exact-specs {
+  hover-transition: "all 300ms ease",
+  image-swap: "transform 500ms ease",
+  menu-dropdown: "opacity 200ms ease",
+  cart-slide: "transform 300ms ease",
+  button-hover: "all 200ms ease"
+}
+
+// Exact Spacing System
+.spacing-exact-specs {
+  container-padding: {
+    desktop: "0 20px",
+    tablet: "0 15px",
+    mobile: "0 10px"
+  },
+  section-spacing: {
+    desktop: "60px",
+    tablet: "40px",
+    mobile: "30px"
+  },
+  grid-gap: {
+    desktop: "20px",
+    tablet: "15px",
+    mobile: "10px"
+  }
+}
+
+// Exact Font Styles
+.typography-exact-specs {
+  primary-font: {
+    name: "IRANSans",
+    weights: [300, 400, 500, 600, 700],
+    default-size: "14px",
+    line-height: "1.5"
+  },
+  heading-styles: {
+    h1: {
+      size: "24px",
+      weight: 600,
+      line-height: "1.2",
+      margin: "0 0 20px"
+    },
+    h2: {
+      size: "20px",
+      weight: 600,
+      line-height: "1.3",
+      margin: "0 0 15px"
+    }
+  }
+}
+
+// Exact Button Styles
+.button-exact-specs {
+  primary: {
+    height: "40px",
+    padding: "0 25px",
+    border-radius: "20px",
+    font-size: "14px",
+    font-weight: 500,
+    transition: "all 300ms ease"
+  },
+  icon-button: {
+    size: "36px",
+    border-radius: "50%",
+    icon-size: "16px"
+  }
+}
+
+// Exact Form Styles
+.form-exact-specs {
+  input: {
+    height: "40px",
+    padding: "0 15px",
+    border-radius: "20px",
+    border-color: "#e9eaec",
+    font-size: "14px"
+  },
+  select: {
+    height: "40px",
+    padding: "0 35px 0 15px",
+    border-radius: "20px",
+    border-color: "#e9eaec"
+  }
+}
+
+// Exact Product Gallery
+.product-gallery-exact-specs {
+  main-image: {
+    width: "100%",
+    aspect-ratio: "1/1",
+    border-radius: "5px"
+  },
+  thumbnails: {
+    size: "80px",
+    gap: "10px",
+    border-radius: "3px"
+  }
+}
+
+// Exact Mobile Menu
+.mobile-menu-exact-specs {
+  width: "280px",
+  header-height: "50px",
+  item-height: "45px",
+  sub-menu-indent: "15px",
+  transition: "transform 300ms ease"
+}
+
+13. Backend Implementation (Next.js API Routes):
+
+// Backend Structure
+src/
+  ├── pages/
+  │   └── api/
+  │       ├── auth/
+  │       │   ├── [...nextauth].ts     # Authentication routes
+  │       │   ├── login.ts             # Login API
+  │       │   └── register.ts          # Registration API
+  │       ├── products/
+  │       │   ├── [id].ts             # Single product operations
+  │       │   ├── categories.ts        # Product categories
+  │       │   └── search.ts           # Product search
+  │       ├── cart/
+  │       │   ├── add.ts              # Add to cart
+  │       │   ├── remove.ts           # Remove from cart
+  │       │   └── update.ts           # Update cart
+  │       └── orders/
+  │           ├── create.ts           # Create order
+  │           └── history.ts          # Order history
+
+// Database Schema (Prisma)
+model User {
+  id            String    @id @default(cuid())
+  name          String
+  email         String    @unique
+  password      String
+  orders        Order[]
+  cart          Cart?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+}
+
+model Product {
+  id            String    @id @default(cuid())
+  title         String
+  description   String
+  price         Float
+  oldPrice      Float?
+  images        String[]
+  category      Category  @relation(fields: [categoryId], references: [id])
+  categoryId    String
+  inventory     Int
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+}
+
+model Category {
+  id            String    @id @default(cuid())
+  name          String
+  products      Product[]
+  parent        Category? @relation("SubCategories", fields: [parentId], references: [id])
+  parentId      String?
+  subCategories Category[] @relation("SubCategories")
+}
+
+// API Implementation Examples:
+
+// pages/api/products/[id].ts
+import { prisma } from '@/lib/prisma';
+import type { NextApiRequest, NextApiResponse } from 'next';
+
+export default async function handler(
+  req: NextApiRequest,
+  res: NextApiResponse
+) {
+  const { id } = req.query;
+
+  try {
+    switch (req.method) {
+      case 'GET':
+        const product = await prisma.product.findUnique({
+          where: { id: String(id) },
+          include: {
+            category: true,
+          },
+        });
+        res.json(product);
+        break;
+
+      case 'PUT':
+        const updatedProduct = await prisma.product.update({
+          where: { id: String(id) },
+          data: req.body,
+        });
+        res.json(updatedProduct);
+        break;
+
+      default:
+        res.setHeader('Allow', ['GET', 'PUT']);
+        res.status(405).end(`Method ${req.method} Not Allowed`);
+    }
+  } catch (error) {
+    res.status(500).json({ error: 'Error processing your request' });
+  }
+}
+
+// Authentication Middleware
+// middleware/auth.ts
+import { getToken } from 'next-auth/jwt';
+import { NextResponse } from 'next/server';
+import type { NextRequest } from 'next/server';
+
+export async function middleware(req: NextRequest) {
+  const token = await getToken({ req, secret: process.env.JWT_SECRET });
+
+  if (!token) {
+    return NextResponse.redirect(new URL('/login', req.url));
+  }
+
+  return NextResponse.next();
+}
+
+// API Hooks
+// hooks/useProducts.ts
+import useSWR from 'swr';
+
+export function useProduct(id: string) {
+  const { data, error, mutate } = useSWR(`/api/products/${id}`);
+
+  return {
+    product: data,
+    isLoading: !error && !data,
+    isError: error,
+    mutate,
+  };
+}
+
+// Error Handling
+// utils/api-helpers.ts
+export class ApiError extends Error {
+  constructor(
+    public statusCode: number,
+    message: string,
+    public details?: any
+  ) {
+    super(message);
+    this.name = 'ApiError';
+  }
+}
+
+export const handleApiError = (error: unknown) => {
+  if (error instanceof ApiError) {
+    return {
+      status: error.statusCode,
+      message: error.message,
+      details: error.details,
+    };
+  }
+
+  return {
+    status: 500,
+    message: 'An unexpected error occurred',
+  };
+};
+
+// Payment Integration (ZarinPal)
+// pages/api/payment/create.ts
+import ZarinPal from 'zarinpal-checkout';
+
+const zarinpal = ZarinPal.create('YOUR-MERCHANT-ID', true);
+
+export default async function handler(
+  req: NextApiRequest,
+  res: NextApiResponse
+) {
+  const { amount, orderId } = req.body;
+
+  try {
+    const response = await zarinpal.PaymentRequest({
+      Amount: amount,
+      CallbackURL: `${process.env.NEXT_PUBLIC_BASE_URL}/api/payment/verify`,
+      Description: `Order #${orderId}`,
+    });
+
+    if (response.status === 100) {
+      res.json({ url: response.url });
+    } else {
+      throw new ApiError(400, 'Payment creation failed');
+    }
+  } catch (error) {
+    res.status(500).json(handleApiError(error));
+  }
+}
+
+// Redis Cache Implementation
+// lib/redis.ts
+import { Redis } from 'ioredis';
+
+const redis = new Redis(process.env.REDIS_URL);
+
+export const cacheData = async (key: string, data: any, ttl = 3600) => {
+  await redis.setex(key, ttl, JSON.stringify(data));
+};
+
+export const getCachedData = async (key: string) => {
+  const data = await redis.get(key);
+  return data ? JSON.parse(data) : null;
+};
+
+// Product Search with Elasticsearch
+// pages/api/products/search.ts
+import { Client } from '@elastic/elasticsearch';
+
+const client = new Client({ node: process.env.ELASTICSEARCH_URL });
+
+export default async function handler(
+  req: NextApiRequest,
+  res: NextApiResponse
+) {
+  const { q, category, page = 1, limit = 20 } = req.query;
+
+  try {
+    const { body } = await client.search({
+      index: 'products',
+      body: {
+        query: {
+          bool: {
+            must: [
+              q ? {
+                multi_match: {
+                  query: q,
+                  fields: ['title^2', 'description'],
+                }
+              } : { match_all: {} },
+              category ? {
+                term: { 'category.id': category }
+              } : undefined,
+            ].filter(Boolean),
+          }
+        },
+        from: (page - 1) * limit,
+        size: limit,
+      }
+    });
+
+    res.json({
+      products: body.hits.hits.map(hit => hit._source),
+      total: body.hits.total.value,
+    });
+  } catch (error) {
+    res.status(500).json(handleApiError(error));
+  }
+}

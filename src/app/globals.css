@@ -1,0 +1,27 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@import './styles/fonts.css';
+
+:root {
+  --primary-color: #5c6ac3;
+  --secondary-color: #414b56;
+  --border-color: #e9eaec;
+  --success-color: #70c25f;
+  --error-color: #eb6565;
+  --text-color: #1a1a1a;
+  --light-bg: #fff1e8;
+  --light-blue: #dee3ff;
+}
+
+@layer base {
+  html {
+    direction: rtl;
+    font-family: 'Vazirmatn', sans-serif;
+  }
+  
+  body {
+    @apply text-sm text-right;
+  }
+}
